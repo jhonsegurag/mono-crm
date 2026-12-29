@@ -1,5 +1,5 @@
 services:
-  mysql:
+  crm-mysql:
     image: mysql:8.0
     restart: unless-stopped
     environment:
@@ -16,26 +16,27 @@ services:
       retries: 5
       start_period: 30s
     networks:
-      - crm-network
+      - crm-db-network
 
   web-crm-be:
     image: jhonsegurag/web-crm-be:latest
     restart: unless-stopped
     environment:
       PORT: 3000
-      MYSQL_HOST: mysql
+      MYSQL_HOST: crm-mysql
       MYSQL_USER: ${MYSQL_USER:-root}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-root}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-web-crm-be}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-crm-backend}
       MYSQL_PORT: 3306
       JWT_SECRET: ${JWT_SECRET:-Secret_Key1-2-3.}
     volumes:
       - crm_uploads:/app/uploads
     depends_on:
-      mysql:
+      crm-mysql:
         condition: service_healthy
     networks:
-      - crm-network
+      - crm-db-network
+      - crm-web-network
 
   web-crm-fe:
     image: jhonsegurag/web-crm-fe:latest
@@ -43,9 +44,9 @@ services:
     depends_on:
       - web-crm-be
     networks:
-      - crm-network
+      - crm-web-network
 
-  nginx:
+  crm-nginx:
     image: jhonsegurag/web-crm-nginx:latest
     restart: unless-stopped
     ports:
@@ -54,23 +55,25 @@ services:
       - web-crm-fe
       - web-crm-be
     networks:
-      - crm-network
+      - crm-web-network
 
-  adminer:
+  crm-adminer:
     image: adminer:latest
     restart: unless-stopped
     ports:
       - "8081:8080"
     depends_on:
-      mysql:
+      crm-mysql:
         condition: service_healthy
     networks:
-      - crm-network
+      - crm-db-network
 
 volumes:
   mysql_data:
   crm_uploads:
 
 networks:
-  crm-network:
+  crm-db-network:
+    driver: bridge
+  crm-web-network:
     driver: bridge

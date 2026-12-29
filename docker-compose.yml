@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-root}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-social-backend}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-crm-backend}
     volumes:
       - mysql_data:/var/lib/mysql
     ports:
@@ -37,7 +37,7 @@ services:
     networks:
       - crm-network
 
-  social-frontend:
+  web-crm-fe:
     image: jhonsegurag/web-crm-fe:latest
     restart: unless-stopped
     depends_on:

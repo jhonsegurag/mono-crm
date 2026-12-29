@@ -61,7 +61,7 @@ services:
     image: adminer:latest
     restart: unless-stopped
     ports:
-      - "8081:8080"
+      - "8082:8080"
     depends_on:
       crm-mysql:
         condition: service_healthy

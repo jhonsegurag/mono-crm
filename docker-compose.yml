@@ -50,7 +50,7 @@ services:
     image: jhonsegurag/web-crm-nginx:latest
     restart: unless-stopped
     ports:
-      - "80:80"
+      - "81:80"
     depends_on:
       - web-crm-fe
       - web-crm-be
